@@ -30,6 +30,7 @@ namespace Jellyfin.Plugin.LDAP_Auth.Config
             LdapAdminFilter = "(enabledService=JellyfinAdministrator)";
             EnableLdapAdminFilterMemberUid = false;
             LdapSearchAttributes = "uid, cn, mail, displayName";
+            LdapBindDnTemplate = string.Empty;
             LdapClientCertPath = string.Empty;
             LdapClientKeyPath = string.Empty;
             LdapRootCaPath = string.Empty;
@@ -116,6 +117,11 @@ namespace Jellyfin.Plugin.LDAP_Auth.Config
         /// Gets or sets the ldap search attributes.
         /// </summary>
         public string LdapSearchAttributes { get; set; }
+
+        /// <summary>
+        /// Gets or sets the template of the dn used to bind as the user, empty to bind with the dn found by the search.
+        /// </summary>
+        public string LdapBindDnTemplate { get; set; }
 
         /// <summary>
         /// Gets or sets the ldap client cert path.

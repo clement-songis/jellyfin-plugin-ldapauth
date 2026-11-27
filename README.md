@@ -24,6 +24,21 @@ Authenticate your Jellyfin users against an LDAP database, and optionally create
 
 Allows the administrator to customize most aspects of the LDAP authentication process, including customizable search attributes, username attribute, and a search filter for administrative users (set on user creation). The user, via the "Manual Login" process, can enter any valid attribute value, which will be mapped back to the specified username attribute automatically as well.
 
+### Binding with a different DN
+
+By default the user's password is checked by binding with the DN of the entry found by the search. When the directory expects another DN for that bind, set **LDAP User Bind DN Template**. The search is unchanged; the template is then filled from the entry it found:
+
+- `{username}`: value of the LDAP username attribute, escaped for use in a DN;
+- `{dn}`: DN of the entry found.
+
+For example, [Kanidm](https://kanidm.com) only accepts an application password when the bind DN names the application. With the LDAP username attribute set to `name`, the template
+
+```
+name={username},app=jellyfin,dc=idm,dc=example,dc=com
+```
+
+lets users sign in to Jellyfin with an application password created for the `jellyfin` application, instead of their account password.
+
 ## Installation
 
 [See the official documentation for install instructions](https://jellyfin.org/docs/general/server/plugins/index.html#installing).

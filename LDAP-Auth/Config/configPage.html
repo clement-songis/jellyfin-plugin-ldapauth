@@ -123,6 +123,12 @@
                                     <div class="fieldDescription">The LDAP attribute to use as the Jellyfin username.<br/><i>For example, 'cn' means we will use the LDAP 'cn' attribute as the Jellyfin username.</i></div>
                                 </div>
                                 <div class="inputContainer fldExternalAddressFilter">
+                                    <input is="emby-input" type="text" id="txtLdapBindDnTemplate" label="LDAP User Bind DN Template:" />
+                                    <div class="fieldDescription">The DN used to check the user's password, built from the user found by the search. Leave blank to bind with the DN of that user.
+                                        Variables {username} (value of the username attribute) and {dn} (DN of the user found) are available,
+                                        e.g. name={username},app=jellyfin,dc=idm,dc=example,dc=com to accept Kanidm application passwords.</div>
+                                </div>
+                                <div class="inputContainer fldExternalAddressFilter">
                                     <input is="emby-input" type="text" id="txtLdapPasswordAttribute" label="LDAP Password Attribute:" />
                                     <div class="fieldDescription">The LDAP attribute for the user password; only required if Allow Password Change is enabled.</div>
                                 </div>
@@ -262,6 +268,7 @@
                 chkEnableUserCreation: document.querySelector("#chkEnableUserCreation"),
                 txtLdapUidAttribute: document.querySelector("#txtLdapUidAttribute"),
                 txtLdapUsernameAttribute: document.querySelector("#txtLdapUsernameAttribute"),
+                txtLdapBindDnTemplate: document.querySelector("#txtLdapBindDnTemplate"),
                 txtLdapPasswordAttribute: document.querySelector("#txtLdapPasswordAttribute"),
                 chkEnableProfileImageSync: document.querySelector("#chkEnableProfileImageSync"),
                 chkRemoveImagesNotInLdap: document.querySelector("#chkRemoveImagesNotInLdap"),
@@ -300,6 +307,7 @@
                     LdapConfigurationPage.chkEnableUserCreation.checked = config.CreateUsersFromLdap;
                     LdapConfigurationPage.txtLdapUidAttribute.value = config.LdapUidAttribute;
                     LdapConfigurationPage.txtLdapUsernameAttribute.value = config.LdapUsernameAttribute;
+                    LdapConfigurationPage.txtLdapBindDnTemplate.value = config.LdapBindDnTemplate || "";
                     LdapConfigurationPage.txtLdapPasswordAttribute.value = config.LdapPasswordAttribute;
                     LdapConfigurationPage.chkEnableProfileImageSync.checked = config.EnableLdapProfileImageSync;
                     LdapConfigurationPage.chkRemoveImagesNotInLdap.checked = config.RemoveImagesNotInLdap;
@@ -391,6 +399,7 @@
                     config.CreateUsersFromLdap = LdapConfigurationPage.chkEnableUserCreation.checked;
                     config.LdapUidAttribute = LdapConfigurationPage.txtLdapUidAttribute.value;
                     config.LdapUsernameAttribute = LdapConfigurationPage.txtLdapUsernameAttribute.value;
+                    config.LdapBindDnTemplate = LdapConfigurationPage.txtLdapBindDnTemplate.value;
                     config.LdapPasswordAttribute = LdapConfigurationPage.txtLdapPasswordAttribute.value;
                     config.EnableLdapProfileImageSync = LdapConfigurationPage.chkEnableProfileImageSync.checked;
                     config.RemoveImagesNotInLdap = LdapConfigurationPage.chkRemoveImagesNotInLdap.checked;

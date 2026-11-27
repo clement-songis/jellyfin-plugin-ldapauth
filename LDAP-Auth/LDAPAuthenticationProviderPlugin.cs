@@ -69,6 +69,8 @@ namespace Jellyfin.Plugin.LDAP_Auth
 
         private bool EnableAdminFilterMemberUid => LdapPlugin.Instance.Configuration.EnableLdapAdminFilterMemberUid;
 
+        private string BindDnTemplate => LdapPlugin.Instance.Configuration.LdapBindDnTemplate;
+
         /// <summary>
         /// Gets plugin name.
         /// </summary>
@@ -134,7 +136,7 @@ namespace Jellyfin.Plugin.LDAP_Auth
                 }
             }
 
-            using (var currentUserConnection = ConnectToLdap(ldapUser.Dn, password))
+            using (var currentUserConnection = ConnectToLdap(GetUserBindDn(ldapUser, ldapUsername), password))
             {
                 if (!currentUserConnection.Bound)
                 {
@@ -628,6 +630,18 @@ namespace Jellyfin.Plugin.LDAP_Auth
             constraints.ReferralFollowing = true;
             constraints.setReferralHandler(new LdapAuthHandler(_logger, dn, password));
             return constraints;
+        }
+
+        private string GetUserBindDn(LdapEntry ldapUser, string ldapUsername)
+        {
+            if (string.IsNullOrWhiteSpace(BindDnTemplate))
+            {
+                return ldapUser.Dn;
+            }
+
+            return BindDnTemplate
+                .Replace("{username}", LdapUtils.EscapeDnValue(ldapUsername ?? string.Empty), StringComparison.OrdinalIgnoreCase)
+                .Replace("{dn}", ldapUser.Dn, StringComparison.OrdinalIgnoreCase);
         }
 
         private LdapConnection ConnectToLdap(string userDn = null, string userPassword = null)

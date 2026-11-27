@@ -51,6 +51,47 @@ public static class LdapUtils
         return sanitizedinput.ToString();
     }
 
+    /// <summary>
+    /// Escapes a string for use as an attribute value in a distinguished name.
+    /// <see href="https://www.rfc-editor.org/rfc/rfc4514#section-2.4">RFC 4514, section 2.4</see>.
+    /// </summary>
+    /// <param name="input">The attribute value to be escaped.</param>
+    /// <returns>The escaped attribute value.</returns>
+    public static string EscapeDnValue(string input)
+    {
+        StringBuilder escapedInput = new StringBuilder();
+
+        for (int i = 0; i < input.Length; i++)
+        {
+            char c = input[i];
+            switch (c)
+            {
+                case '"':
+                case '+':
+                case ',':
+                case ';':
+                case '<':
+                case '=':
+                case '>':
+                case '\\':
+                    escapedInput.Append('\\').Append(c);
+                    break;
+                case '\u0000':
+                    escapedInput.Append("\\00");
+                    break;
+                case ' ' when i == 0 || i == input.Length - 1:
+                case '#' when i == 0:
+                    escapedInput.Append('\\').Append(c);
+                    break;
+                default:
+                    escapedInput.Append(c);
+                    break;
+            }
+        }
+
+        return escapedInput.ToString();
+    }
+
     internal static ProfileImageFormat TryDetermineAttributeFormat(LdapAttribute value, ILogger logger)
     {
         logger.LogDebug("Trying to determine ProfileImage Format based on Attribute value");
